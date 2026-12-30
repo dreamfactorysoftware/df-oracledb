@@ -2,12 +2,15 @@
 
 namespace DreamFactory\Core\Oracle\Database\Connectors;
 
+use DreamFactory\Core\Components\RequireExtensions;
 use Exception;
 use PDO;
 use Yajra\Pdo\Oci8;
 
 class OracleConnector extends \Yajra\Oci8\Connectors\OracleConnector
 {
+    use RequireExtensions;
+
     /**
      * The default PDO connection options.
      *
@@ -28,6 +31,9 @@ class OracleConnector extends \Yajra\Oci8\Connectors\OracleConnector
         if (! in_array($config['driver'], ['oci8', 'pdo-via-oci8', 'oracle'])) {
             return parent::createConnection($tns, $config, $options);
         }
+
+        // the driver uses constants of the extension, which end a call without an answer when it is not loaded
+        static::checkExtensions(['oci8']);
 
         $config             = $this->setCharset($config);
         $options['charset'] = $config['charset'];
